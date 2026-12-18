@@ -14,9 +14,19 @@ MESSAGE = (
 
 
 def validate(message: str) -> str:
-    """Enforce the entry limits: one line, <=25 words, <=140 chars."""
+    """Enforce the entry limits: one line, <=25 words, <=140 chars.
+
+    Also rejects surrounding/repeated whitespace so the printed line
+    is exactly the validated line, with no hidden padding.
+    """
+    if not isinstance(message, str):
+        raise TypeError("message must be a string")
     if not message.strip():
         raise ValueError("message must not be empty")
+    if message != message.strip():
+        raise ValueError("message must not have leading/trailing whitespace")
+    if "  " in message or "\t" in message:
+        raise ValueError("message must use single spaces between words")
     if "\n" in message or "\r" in message:
         raise ValueError("message must be a single line")
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in message):
